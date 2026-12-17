@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J Force expenses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500&family=Dancing+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--p:light-dark(#684680,#c6a9e0);--btn:light-dark(#684680,#7f5aa1);--pl:light-dark(#efe9f4,#2a2133);--pm:light-dark(#e6e0ea,#352d3d);--bg:light-dark(#ffffff,#141018);--card:light-dark(#faf8fb,#1c1722);--ink:light-dark(#151017,#f2eef5);--mut:light-dark(#6a6272,#a79eb0);--line:light-dark(#e6e0ea,#352d3d);--ok:light-dark(#1d7a4f,#6fd1a2);--okbg:light-dark(#e5f3ec,#16302a);--warn:light-dark(#9a5700,#f0b85a);--warnbg:light-dark(#fbf0dc,#352a14);--bad:light-dark(#b3261e,#ff9a92);--serif:'Playfair Display',Georgia,serif;--script:'Dancing Script',cursive}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--pm);outline-offset:1px;border-color:var(--p)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:0 0 5px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--btn);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--p);border:1.5px solid var(--pm)}
+.btn.gold{background:var(--btn);color:#fff}
+h2,h3{font-family:var(--serif);font-weight:400;color:var(--p)}
+.btn:disabled{opacity:.5;cursor:default}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--card);padding:18px 0 0;border-bottom:1px solid var(--line)}
+.mode{margin-left:auto;align-self:flex-start}.hubback{align-self:center;display:inline-flex;align-items:center;min-height:44px;color:var(--p);font-size:13px;font-weight:600;text-decoration:none;border:1.5px solid var(--pm);border-radius:10px;padding:6px 12px}.mode select{width:auto;min-height:44px}
+.brand{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.brand img{height:96px;width:auto;display:block}
+header h1{margin:0 0 2px;font-family:var(--script);font-weight:400;font-size:44px;line-height:1;color:var(--p)}
+.sub{color:var(--mut);font-size:14px;margin:8px 0 16px}
+.tots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding-bottom:18px}
+.tot{background:var(--card);border-radius:12px;padding:10px 14px;border-top:3px solid var(--p);box-shadow:0 1px 2px rgba(21,16,23,.06)}
+.tot span{display:block;font-size:12px;color:var(--mut)}.tot strong{font-family:var(--serif);font-size:26px;font-weight:400;color:var(--p)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:var(--p);opacity:.7;padding:12px 16px;min-height:44px;font-weight:600;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{opacity:1;border-bottom-color:var(--p)}
+footer{text-align:center;padding:28px 16px 40px;color:var(--mut);font-size:12px;letter-spacing:.04em}
+footer img{width:52px;height:52px;display:block;margin:0 auto 8px}
+#status{font-size:13px;color:var(--mut);padding:10px 0 0}
+</style>
+<header>
+ <div class="wrap">
+  <div class="brand"><img src="logo.png" alt="J Force"><h1>Expenses</h1><a class="hubback" href="https://2516technologies.github.io/JForce-App-Hub/" target="_blank" rel="noopener">&larr; Back to Homepage</a><div class="mode"><select id="theme" aria-label="Color mode"><option value="light">Light mode</option><option value="dark">Dark mode</option></select></div></div>
+  <p class="sub">Log it once. It lands on the right client invoice in QuickBooks.</p>
+  <div class="tots" id="tots"></div>
+  <nav role="tablist">
+   <button role="tab" data-v="log" aria-selected="true">Log expense</button>
+   <button role="tab" data-v="cal" aria-selected="false">From calendar</button>
+   <button role="tab" data-v="find" aria-selected="false">Find expenses</button>
+   <button role="tab" data-v="queue" aria-selected="false">To invoice</button>
+   <button role="tab" data-v="done" aria-selected="false">Invoiced</button>
+   <button role="tab" data-v="set" aria-selected="false">Settings</button>
+  </nav>
+ </div>
+</header>
+<div class="wrap"><div id="status">Connecting...</div></div>
+
+<style>
+section{padding:18px 0 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.kinds button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--pm);background:var(--card);font-weight:600;cursor:pointer}
+.kinds button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.drop{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--p);border-radius:14px;padding:16px;background:var(--card);margin-bottom:16px;cursor:pointer}
+.drop img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.drop strong{display:block}.drop small{color:var(--mut)}
+.preview{background:var(--pl);border-radius:12px;padding:12px 14px;margin:16px 0;font-size:14px}
+.preview b{color:var(--p)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font-size:14px;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+</style>
+<style>
+#whoPick{background:var(--card);border:1.5px solid var(--p);border-radius:14px;padding:16px;margin:16px 0}
+#whoPick p{margin:0 0 10px;font-weight:600}
+.big{min-height:56px;font-size:18px;padding:12px 22px}
+body.simple nav button:not([data-v=log]){display:none}
+body.simple #bulk,body.simple #paidBox,body.simple .grid>div:first-child{display:none}
+body.simple label{font-size:15px;color:var(--ink)}
+body.simple .kinds button{font-size:17px;min-height:52px;padding:10px 18px}
+#showAll{background:none;border:0;color:var(--p);text-decoration:underline;font-size:13px;cursor:pointer;padding:8px 0}
+</style>
+<section id="v-log" class="wrap">
+ <div id="whoPick" hidden><p>Who is using the app on this device?</p><div class="row"><button type="button" class="btn big" data-who="owner">Owner</button><button type="button" class="btn big" data-who="reviewer">Reviewer</button><button type="button" class="btn big" data-who="helper">Helper</button></div></div>
+ <div id="helperHi" hidden><h2 style="margin:12px 0 4px">Hi Helper</h2><p style="margin:0 0 14px">Pick <b>Mileage</b> for a drive, or the kind of receipt. Fill in the boxes, then press <b>Save expense</b>. That's it.</p></div>
+ <form id="f" autocomplete="off">
+  <div class="kinds" id="kinds"></div>
+  <div class="drop" id="bulk" tabindex="0" role="button" aria-label="Upload several receipts" style="background:var(--card)">
+   <div><strong>Drop a stack of receipts</strong><small id="bulkS">Select several photos at once. Each becomes its own expense, matched to that day's calendar event. Reviewer checks them in the queue.</small></div>
+   <input type="file" id="bfile" accept="image/*" multiple hidden>
+  </div>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add receipt photo">
+   <img id="thumb" alt="" hidden>
+   <div><strong id="dropT">Add receipt (optional)</strong><small id="dropS">Photo or PDF. Claude reads the amount and date for you.</small></div>
+   <input type="file" id="file" accept="image/*,application/pdf" hidden>
+  </div>
+  <div class="grid">
+   <div><label for="spender">Whose expense?</label><select id="spender"><option value="owner">Owner</option><option value="helper">Helper (J Force pays her back)</option></select></div>
+   <div><label for="client">Bill to</label><select id="client"></select></div>
+   <div><label for="date">Date</label><input type="date" id="date" required></div>
+   <div><label for="event">Event or purpose</label><input id="event" list="evs" placeholder="Quarterly dinner" required><datalist id="evs"></datalist></div>
+   <div><label for="detail">Detail</label><input id="detail" list="dets" placeholder="to & from the venue"><datalist id="dets"></datalist></div>
+   <div id="milesBox"><label for="miles">Miles (round trip)</label><input id="miles" type="number" inputmode="decimal" step="0.1" min="0"><button type="button" class="btn ghost" id="estMi" style="margin-top:8px;width:100%">Work out my miles for me</button><small id="estMsg" style="display:block;color:var(--mut);margin-top:4px"></small></div>
+   <div id="amtBox"><label for="amount">Amount ($)</label><input id="amount" type="number" inputmode="decimal" step="0.01" min="0"></div>
+   <div id="paidBox"><label for="paid">Paid with</label><select id="paid"><option value="business">J Force card (credit or debit)</option><option value="personal">My own card or cash</option></select></div>
+  </div>
+  <div class="preview" id="prev"></div>
+  <div class="row"><button class="btn" id="save" type="submit">Save expense</button><button class="btn ghost" type="button" id="cancelEdit" hidden>Cancel edit</button><span class="msg" id="fmsg" role="status"></span></div>
+ </form>
+ <button type="button" id="showAll" hidden>Show all tabs</button>
+</section>
+
+<style>
+.client{border:1.5px solid var(--line);border-radius:14px;margin-bottom:18px;overflow:hidden;background:var(--card)}
+.ch{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--card)}
+.ch h2{margin:0;font-size:21px}.ch .amt{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--p)}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.item input[type=checkbox]{width:22px;height:22px;accent-color:var(--p)}
+.item .d{font-size:14px}.item .m{font-size:12px;color:var(--mut)}
+.item .r{text-align:right;font-weight:700;white-space:nowrap}
+.item .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+.mini{min-height:32px;padding:4px 10px;font-size:12px;border-radius:8px;border:1px solid var(--pm);background:none;cursor:pointer;font-weight:600}
+.mini a{color:inherit}
+.cf{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:14px 16px;border-top:1px solid var(--line)}
+.cf>div{flex:1 1 150px}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+.rc{width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px}
+</style>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}.bar>div{flex:0 1 180px}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card)}
+.ev input[type=checkbox]{width:22px;height:22px;accent-color:var(--p)}
+.ev .t{font-weight:700}.ev .l{font-size:13px;color:var(--mut)}
+.ev .f{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr);gap:8px;margin-top:8px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--okbg);color:var(--ok)}
+.tag.est{background:var(--warnbg);color:var(--warn)}
+.hint{font-size:14px;color:var(--mut);max-width:70ch}
+</style>
+<section id="v-cal" class="wrap" hidden>
+ <p class="hint">Pulls in-person events from your chapter, J Force and Women Who Lead calendars, works out round-trip miles from your start address, and adds them to the invoice queue. Venues you've driven to before use the saved miles. New ones are estimated and flagged for Reviewer to check.</p>
+ <div class="bar"><div><label for="calMonth">Month</label><input type="month" id="calMonth"></div><button class="btn" type="button" id="calLoad">Find trips</button><button class="btn ghost" type="button" id="calAdd" hidden>Add selected to queue</button></div>
+ <div class="msg" id="cmsg" role="status"></div>
+ <div id="evlist"></div>
+</section>
+<section id="v-find" class="wrap" hidden>
+ <p class="hint">Scans your J Force inbox and the Finance &amp; Accounting folder in Drive for receipts and bills, reads each one, and checks QuickBooks for the matching charge. Attach the receipt to what's already in QuickBooks, add it to the invoice queue, or ignore it. Anything you act on won't show up again.</p>
+ <div class="bar"><div><label for="fFrom">From</label><input type="date" id="fFrom"></div><div><label for="fTo">To</label><input type="date" id="fTo"></div>
+ <div style="flex:0 1 auto"><label><input type="checkbox" id="fGm" checked style="width:auto"> J Force email</label><label><input type="checkbox" id="fDr" checked style="width:auto"> Drive Finance folder</label></div>
+ <button class="btn" type="button" id="fScan">Scan</button></div>
+ <div class="msg" id="fmsg2" role="status"></div>
+ <div id="found"></div>
+</section>
+<section id="v-queue" class="wrap" hidden><div id="queue"></div></section>
+<section id="v-done" class="wrap" hidden>
+ <div class="bar"><div><label for="logYear">Mileage log for taxes</label><select id="logYear"></select></div><button class="btn ghost" type="button" id="logDl">Download mileage log</button><span class="msg" id="logMsg" role="status"></span></div>
+ <div id="done"></div>
+</section>
+
+<style>
+#v-set p{color:var(--mut);font-size:14px;max-width:65ch}
+.cl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+</style>
+<section id="v-set" class="wrap" hidden>
+ <div class="grid" style="max-width:520px">
+  <div><label for="terms">Invoice due in (days)</label><input id="terms" type="number" step="1" min="0"></div>
+ </div>
+ <div style="max-width:520px;margin-top:14px"><label for="home">Start address for mileage</label><input id="home" placeholder="Street, town, state"></div>
+ <h3>Federal mileage rates</h3>
+ <p>Each trip is priced at the IRS business rate in effect on the trip's date. When the IRS announces a new rate, add a row with the date it starts. Trips dated past the newest row use the newest rate and are flagged until a rate for that year is added.</p>
+ <div id="rates"></div>
+ <div class="row" style="margin-bottom:8px"><button class="btn ghost" type="button" id="addRate">Add rate</button></div>
+ <h3>Clients</h3>
+ <p>Each client is matched to its QuickBooks customer. "Not billable" entries stay in the log for your own records and never go on an invoice.</p>
+ <div id="cls"></div>
+ <h3>Calendars</h3>
+ <p>Which client each calendar's trips bill to. "Guess from title" reads the event name (by client name).</p>
+ <div id="cals"></div>
+ <div class="row"><button class="btn ghost" type="button" id="addCl">Add client</button><button class="btn" type="button" id="saveSet">Save settings</button><span class="msg" id="smsg" role="status"></span></div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(20,10,30,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border-radius:16px;padding:20px;max-width:460px;width:100%}
+.mbox h3{margin:0 0 8px}.mbox p{margin:0 0 16px;font-size:15px}
+</style>
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><h3 id="mT"></h3><p id="mB"></p><div class="row"><button class="btn" id="mOk"></button><button class="btn ghost" id="mNo">Cancel</button></div></div></div>
+
+<footer><img src="mono.png" alt="">J FORCE LLC · YOUR STRATEGIC PARTNER</footer>
+<script>
+{
+const QB='Intuit QuickBooks Labs';
+const ITEM='0';
+const CAL='Google Calendar';
+const DEF_CLIENTS=[{k:'ca',name:'Client A',qb:'1'},{k:'cb',name:'Client B',qb:'2'},{k:'cc',name:'Client C',qb:'3'},{k:'wwl',name:'Client D',qb:''},{k:'own',name:'Business expense',qb:'',post:'expense'}];
+const EXP_ACCT={mileage:'0',toll:'0',parking:'0',train:'0',rideshare:'0',hotel:'0',meal:'0',other:'0'};
+const OWNER_ACCT='0';
+const HELPER_VENDOR='0';
+const isHelper=r=>r.spender==='helper';
+const isPersonal=r=>!isHelper(r)&&(r.kind==='mileage'||r.paid==='personal');
+const startFor=sp=>sp==='helper'?(settings.helperStart||''):settings.home;
+const CARD_ACCTS=[];
+const isExpClient=c=>c&&(c.post==='expense'||c.k==='own');
+const DEF_CALS=[];
+const KINDS=[{k:'mileage',l:'Mileage'},{k:'toll',l:'Toll'},{k:'parking',l:'Parking'},{k:'train',l:'Train ticket'},{k:'rideshare',l:'Uber/Lyft'},{k:'hotel',l:'Hotel'},{k:'meal',l:'Meal'},{k:'other',l:'Other'}];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const longDate=s=>{const[y,m,d]=(s||'').split('-').map(Number);return m?MONTHS[m-1]+' '+d:''};
+const money=n=>'$'+(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rtxt=n=>'$'+Number(n||0).toFixed(3).replace(/0$/,'');
+const r2=n=>Math.round(n*100)/100;
+
+let db=null,assets=null,user=null,mcp=null,sample=null,canImg=false;
+const DEF_RATES=[{from:'2025-01-01',rate:0.70},{from:'2026-01-01',rate:0.725},{from:'2026-07-01',rate:0.76}];
+let rows=[],venues={},settings={rates:DEF_RATES,terms:15,home:'',clients:DEF_CLIENTS,cals:DEF_CALS};
+let kind='mileage',editId=null,receipt=null;
+
+const clientOf=k=>settings.clients.find(c=>c.k===k)||{k,name:k,qb:''};
+const kindLabel=k=>(KINDS.find(x=>x.k===k)||{}).l||k;
+const qty=e=>e.kind==='mileage'?Number(e.miles)||0:1;
+const sortedRates=()=>[...(settings.rates||DEF_RATES)].filter(r=>r.from&&r.rate>0).sort((a,b)=>a.from<b.from?-1:1);
+const rateFor=d=>{const rs=sortedRates();let r=rs[0]?.rate||0.76;for(const x of rs)if(x.from<=(d||''))r=x.rate;return r};
+const rateUnconfirmed=d=>{const rs=sortedRates();const last=rs[rs.length-1];return !!(d&&last&&d.slice(0,4)>last.from.slice(0,4))};
+const price=e=>e.kind==='mileage'?Number(e.rate)||0:Number(e.amount)||0;
+const total=e=>r2(qty(e)*price(e));
+const desc=e=>{const det=e.kind==='mileage'&&e.detail&&!/^(to|from)\b/i.test(e.detail)?'to & from '+e.detail:e.detail;const lbl=e.kind==='other'?(det||'Expense'):kindLabel(e.kind)+(det?' '+det:'');return [longDate(e.date),e.event,lbl].filter(Boolean).join(' - ')+(e.spender==='helper'?' (Helper)':'')};
+
+function status(t){$('status').textContent=t}
+function ask(title,body,ok){return new Promise(res=>{$('mT').textContent=title;$('mB').textContent=body;$('mOk').textContent=ok;$('modal').hidden=false;$('mOk').focus();const done=v=>{$('modal').hidden=true;$('mOk').onclick=$('mNo').onclick=null;res(v)};$('mOk').onclick=()=>done(true);$('mNo').onclick=()=>done(false)})}
+
+/* tabs */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));for(const s of['log','cal','find','queue','done','set'])$('v-'+s).hidden=s!==v;if(v==='set')renderSet()}
+
+/* log form */
+$('kinds').innerHTML=KINDS.map(x=>`<button type="button" data-k="${x.k}" aria-pressed="${x.k===kind}">${x.l}</button>`).join('');
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;setKind(b.dataset.k)};
+function setKind(k){kind=k;$('kinds').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('milesBox').hidden=k!=='mileage';$('amtBox').hidden=k==='mileage';$('paidBox').hidden=k==='mileage'||$('spender').value==='helper';preview()}
+function fillClients(){$('client').innerHTML=settings.clients.map(c=>`<option value="${esc(c.k)}">${esc(c.name)}</option>`).join('')}
+$('date').value=today();
+['client','date','event','detail','miles','amount','spender'].forEach(id=>$(id).addEventListener('input',preview));
+$('spender').addEventListener('change',()=>setKind(kind));
+function draft(){return{kind,client:$('client').value,date:$('date').value,event:$('event').value.trim(),detail:$('detail').value.trim(),miles:Number($('miles').value)||0,amount:Number($('amount').value)||0,spender:$('spender').value,paid:$('spender').value==='helper'?'helper':kind==='mileage'?'personal':$('paid').value,rate:rateFor($('date').value)}}
+function preview(){const e=draft();const c=clientOf(e.client);const warn=e.kind==='mileage'&&rateUnconfirmed(e.date)?` <span class="tag est">No ${esc(e.date.slice(0,4))} federal rate entered yet</span>`:'';$('prev').innerHTML=`Invoice line for <b>${esc(c.name)}</b>: ${esc(desc(e))} <b>${money(total(e))}</b>${e.kind==='mileage'?` <span style="color:var(--mut)">(${e.miles||0} mi x ${rtxt(e.rate)})</span>`:''}${warn}`}
+
+$('drop').onclick=()=>$('file').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;await takeFile(f);$('file').value=''};
+async function shrink(f){if(!f.type.startsWith('image/'))return f;try{const bm=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.82))}catch{return f}}
+async function takeFile(f){
+ if(!assets){$('dropS').textContent='Receipt uploads need edit access to this page. Ask Owner to make you an editor.';return}
+ $('dropT').textContent='Uploading receipt...';
+ try{
+  const blob=await shrink(f);
+  const a=await assets.upload(blob);
+  receipt={id:a.id,type:a.contentType||blob.type,name:f.name};
+  if(receipt.type.startsWith('image/')){$('thumb').src='/_blob/'+a.id;$('thumb').hidden=false}
+  $('dropT').textContent='Receipt attached';
+  if(sample&&canImg&&blob.type.startsWith('image/'))scan(blob);else $('dropS').textContent=f.name;
+ }catch(err){$('dropT').textContent='Upload failed';$('dropS').textContent=err?.message||'Try again'}
+}
+async function scan(blob){
+ $('dropS').textContent='Reading the receipt...';
+ try{
+  const v=await sample.json(`Read this receipt. Return JSON only: {"date":"YYYY-MM-DD or empty","amount":number total paid or 0,"vendor":"merchant name","kind":"one of toll, parking, train, rideshare, hotel, meal, other"}. Today is ${today()}.`,{images:[blob],modelTier:'quick'});
+  if(v&&typeof v==='object'){
+   if(v.kind&&KINDS.some(k=>k.k===v.kind)&&kind==='mileage')setKind(v.kind);
+   if(v.amount>0&&!$('amount').value)$('amount').value=Number(v.amount).toFixed(2);
+   if(/^\d{4}-\d{2}-\d{2}$/.test(v.date||''))$('date').value=v.date;
+   if(v.vendor&&!$('detail').value&&kind==='other')$('detail').value=String(v.vendor);
+   $('dropS').textContent='Filled in from the receipt. Check the amount.';preview();
+  }
+ }catch(err){$('dropS').textContent=err?.code==='not_granted'?'Receipt reading is off. Type the amount.':'Could not read it. Type the amount.'}
+}
+function resetForm(){editId=null;receipt=null;$('event').value='';$('detail').value='';$('miles').value='';$('amount').value='';$('date').value=today();$('thumb').hidden=true;$('dropT').textContent='Add receipt (optional)';$('dropS').textContent='Photo or PDF. Claude reads the amount and date for you.';$('save').textContent='Save expense';$('cancelEdit').hidden=true;preview()}
+$('cancelEdit').onclick=resetForm;
+$('f').onsubmit=async ev=>{
+ ev.preventDefault();
+ const e=draft();
+ if(!e.event){$('fmsg').className='msg bad';$('fmsg').textContent='Add the event or purpose.';return}
+ if(total(e)<=0){$('fmsg').className='msg bad';$('fmsg').textContent=e.kind==='mileage'?'Add the miles.':'Add the amount.';return}
+ if(!db){$('fmsg').className='msg bad';$('fmsg').textContent='Not connected yet. Try again in a moment.';return}
+ $('save').disabled=true;
+ try{
+  if(editId){const old=rows.find(r=>r.id===editId)||{};await db.doc('expenses/'+editId).set({...old,...e,receipt:receipt||old.receipt||null,auto:false,milesSrc:e.kind==='mileage'?'checked':null,updatedAt:Date.now()});if(e.kind==='mileage'&&old.venue)saveVenue(old.venue,e.miles)}
+  else{const id=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));const by=user?.id?await user.id().catch(()=>null):null;await db.doc('expenses/'+id).set({id,...e,receipt,status:'open',by,createdAt:Date.now()})}
+  $('fmsg').className='msg ok';$('fmsg').textContent=editId?'Updated.':'Saved. '+money(total(e))+' added to '+clientOf(e.client).name+'.';
+  const keepClient=e.client,keepEvent=e.event;resetForm();$('client').value=keepClient;$('event').value=keepEvent;preview();
+ }catch(err){$('fmsg').className='msg bad';$('fmsg').textContent='Could not save: '+(err?.message||'error')}
+ $('save').disabled=false;
+};
+
+/* render */
+function render(){
+ const open=rows.filter(r=>r.status==='open');
+ const billable=settings.clients.filter(c=>c.qb||isExpClient(c));
+ $('tots').innerHTML=billable.map(c=>{const s=open.filter(r=>r.client===c.k&&!(isExpClient(c)&&!isPersonal(r))).reduce((a,r)=>a+total(r),0);return `<div class="tot"><span>${esc(c.name)} ${c.qb?'to invoice':'to post'}</span><strong>${money(s)}</strong></div>`}).join('');
+ const evs=[...new Set(rows.map(r=>r.event).filter(Boolean))].slice(-40);$('evs').innerHTML=evs.map(v=>`<option value="${esc(v)}">`).join('');
+ const dets=[...new Set(rows.map(r=>r.detail).filter(Boolean))].slice(-60);$('dets').innerHTML=dets.map(v=>`<option value="${esc(v)}">`).join('');
+ renderQueue(open);renderDone();
+}
+function itemHTML(r,check){
+ const img=r.receipt?(r.receipt.type?.startsWith('image/')?`<a href="/_blob/${esc(r.receipt.id)}" target="_blank" rel="noopener"><img class="rc" src="/_blob/${esc(r.receipt.id)}" alt="Receipt"></a>`:`<a class="m" href="/_blob/${esc(r.receipt.id)}" target="_blank" rel="noopener">PDF</a> `):'';
+ const dupe=rows.some(o=>o.id!==r.id&&o.date===r.date&&o.kind===r.kind&&(r.kind==='mileage'?(o.detail||'')===(r.detail||''):Math.abs(total(o)-total(r))<.01));
+ const flags=[isHelper(r)?'<span class="tag">Helper’s expense · J Force pays her back</span>':'',dupe?'<span class="tag est">Possible duplicate</span>':'',!isPersonal(r)&&r.card?.found?`<span class="tag">Card charge found: ${esc(r.card.acct)} ${esc(r.card.date||'')}</span>`:'',!isPersonal(r)&&r.card&&!r.card.found?'<span class="tag est">No matching card charge found</span>':'',isExpClient(clientOf(r.client))&&!isPersonal(r)&&!r.card?'<span class="tag">Paid by J Force card</span>':'',r.kind==='mileage'&&r.status==='open'&&rateUnconfirmed(r.date)?`<span class="tag est">No ${esc(r.date.slice(0,4))} federal rate entered yet</span>`:'',r.milesSrc==='estimate'?'<span class="tag est">Estimated miles, check</span>':'',r.auto?'<span class="tag est">Read from receipt, check</span>':'',r.kind!=='mileage'&&!r.receipt?'<span class="tag">No receipt</span>':''].join(' ');
+ return `<div class="item">${check?`<input type="checkbox" data-sel="${esc(r.id)}" checked aria-label="Include">`:'<span></span>'}<div><div class="d">${img}${esc(desc(r))}</div><div class="m">${r.kind==='mileage'?esc(r.miles)+' mi x '+rtxt(r.rate):'Receipt total'} ${flags}</div></div><div><div class="r">${money(total(r))}</div>${check?`<div class="acts"><button class="mini" data-edit="${esc(r.id)}">Edit</button><button class="mini" data-del="${esc(r.id)}">Delete</button></div>`:''}</div></div>`;
+}
+function renderQueue(open){
+ const groups=settings.clients.map(c=>({c,items:open.filter(r=>r.client===c.k).sort((a,b)=>a.date<b.date?-1:1)})).filter(g=>g.items.length);
+ const unknown=open.filter(r=>!settings.clients.some(c=>c.k===r.client));if(unknown.length)groups.push({c:{k:'?',name:'Unknown client',qb:''},items:unknown});
+ if(!groups.length){$('queue').innerHTML='<p class="empty">Nothing waiting to be invoiced.</p>';return}
+ $('queue').innerHTML=groups.map(({c,items})=>{
+  const s=items.reduce((a,r)=>a+total(r),0);
+  return `<div class="client" data-c="${esc(c.k)}"><div class="ch"><h2>${esc(c.name)}</h2><span class="amt">${money(s)}</span></div>${items.map(r=>itemHTML(r,true)).join('')}${c.qb?`<div class="cf"><div><label>Invoice date</label><input type="date" data-idate value="${today()}"></div><div><button class="btn gold" data-make="${esc(c.k)}" ${mcp?'':'disabled'}>Create QuickBooks invoice</button></div><div><button class="btn ghost" data-card="${esc(c.k)}" ${mcp?'':'disabled'}>Check card charges</button></div><div style="flex-basis:100%" class="msg" data-out role="status">${mcp?'':'QuickBooks connection not available in this view.'}</div></div>`:isExpClient(c)?`<div class="cf"><div><label>Posting date</label><input type="date" data-idate value="${today()}"></div><div><button class="btn gold" data-post="${esc(c.k)}" ${mcp?'':'disabled'}>Post to QuickBooks as J Force expenses</button></div><div><button class="btn ghost" data-card="${esc(c.k)}" ${mcp?'':'disabled'}>Check card charges</button></div><div style="flex-basis:100%" class="msg" data-out role="status">Posts what you paid personally as business expenses (mileage to Auto Expenses, parking and tolls, travel, hotels, meals), recorded as money you put into J Force. Anything paid with a J Force card is already in the bank feed and is skipped.</div></div>`:`<div class="cf"><span class="m">Kept for records only. Add a QuickBooks customer ID in Settings to invoice it.</span></div>`}</div>`;
+ }).join('');
+}
+function renderDone(){
+ const inv=rows.filter(r=>r.status==='invoiced'||r.status==='posted'||r.status==='skipped');
+ const by={};inv.forEach(r=>{const key=r.status==='posted'?'je'+r.journalId:r.status==='skipped'?'skip':r.invoiceId;(by[key]??={id:r.status==='posted'?r.journalId:r.invoiceId,je:r.status==='posted',skip:r.status==='skipped',no:r.invoiceNo,client:r.client,date:r.invoiceDate||r.postedDate,items:[]}).items.push(r)});
+ const list=Object.values(by).sort((a,b)=>(b.date||'')<(a.date||'')?-1:1);
+ if(!list.length){$('done').innerHTML='<p class="empty">Nothing invoiced or posted from here yet.</p>';return}
+ $('done').innerHTML=list.map(g=>`<div class="client"><div class="ch"><h2>${esc(clientOf(g.client).name)}${g.je?' · Posted as expenses':g.skip?' · In bank feed (not posted)':g.no?' · Invoice '+esc(g.no):''}</h2><span class="amt">${money(g.items.reduce((a,r)=>a+total(r),0))}</span></div>${g.items.map(r=>itemHTML(r,false)).join('')}${g.skip?'':g.je?`<div class="cf"><span class="m">${esc(g.date||'')}</span><a class="btn ghost" href="https://qbo.intuit.com/app/journal?txnId=${encodeURIComponent(g.id)}" target="_blank" rel="noopener">Open in QuickBooks</a></div>`:`<div class="cf"><span class="m">${esc(g.date||'')}</span><a class="btn ghost" href="https://qbo.intuit.com/app/invoice?txnId=${encodeURIComponent(g.id)}" target="_blank" rel="noopener">Open in QuickBooks</a><button class="btn" data-send="${esc(g.id)}" ${mcp?'':'disabled'}>Email to client</button><div style="flex-basis:100%" class="msg" data-sout="${esc(g.id)}" role="status"></div></div>`}</div>`).join('');
+}
+
+$('queue').onclick=async e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.edit){const r=rows.find(x=>x.id===t.dataset.edit);if(!r)return;editId=r.id;receipt=r.receipt||null;setKind(r.kind);$('client').value=r.client;$('date').value=r.date;$('event').value=r.event;$('detail').value=r.detail||'';$('miles').value=r.miles||'';$('amount').value=r.amount||'';$('spender').value=r.spender||'owner';$('paid').value=r.paid==='helper'?'business':(r.paid||'business');$('save').textContent='Update expense';$('cancelEdit').hidden=false;if(r.receipt?.type?.startsWith('image/')){$('thumb').src='/_blob/'+r.receipt.id;$('thumb').hidden=false;$('dropT').textContent='Receipt attached'}preview();show('log');window.scrollTo(0,0)}
+ if(t.dataset.del){const r=rows.find(x=>x.id===t.dataset.del);if(r&&await ask('Delete this expense?',desc(r)+' ('+money(total(r))+')','Delete'))await db.doc('expenses/'+r.id).delete()}
+ if(t.dataset.make)makeInvoice(t.closest('.client'),t.dataset.make,t);
+ if(t.dataset.post)postExpenses(t.closest('.client'),t.dataset.post,t);
+ if(t.dataset.card)checkCards(t.closest('.client'),t);
+};
+
+const QB_ALT=['Intuit QuickBooks Labs','Intuit QuickBooks'];let qbOk=null;
+async function call(tool,input,server=QB){
+ if(server!==QB){const r=await mcp.callTool(server,tool,input);return r?.payload??r}
+ const order=qbOk?[qbOk,...QB_ALT.filter(x=>x!==qbOk)]:QB_ALT;let last;
+ for(const sv of order){try{const r=await mcp.callTool(sv,tool,input);qbOk=sv;return r?.payload??r}catch(err){last=err;const c=String(err?.code||err?.message||'');if(!/not_connected|not_granted|unknown|not.?found|no such|unavailable/i.test(c))throw err}}
+ throw last||new Error('QuickBooks is not connected to your Claude account');
+}
+function findInv(o,d=0){if(!o||typeof o!=='object'||d>6)return null;if((o.id||o.Id)&&(o.doc_number||o.DocNumber||o.type==='Invoice'))return{id:String(o.id||o.Id),no:o.doc_number||o.DocNumber||''};for(const v of Object.values(o)){const f=findInv(v,d+1);if(f)return f}return null}
+function b64(blob){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)})}
+
+async function makeInvoice(box,ck,btn){
+ const c=clientOf(ck);const out=box.querySelector('[data-out]');
+ const ids=[...box.querySelectorAll('[data-sel]:checked')].map(x=>x.dataset.sel);
+ const items=rows.filter(r=>ids.includes(r.id)&&r.status==='open').sort((a,b)=>a.date<b.date?-1:1);
+ if(!items.length){out.className='msg bad';out.textContent='Tick at least one expense.';return}
+ const zero=items.filter(r=>!(total(r)>0));if(zero.length){out.className='msg bad';out.textContent=`${zero.length} ticked line${zero.length>1?'s have':' has'} no amount. Edit or untick before invoicing.`;return}
+ const d=box.querySelector('[data-idate]').value||today();
+ const sum=items.reduce((a,r)=>a+total(r),0);
+ const own=items.filter(isPersonal);const ownSum=r2(own.reduce((a,r)=>a+total(r),0));
+ if(!await ask('Create invoice in QuickBooks?',`${items.length} line${items.length>1?'s':''} for ${c.name}, ${money(sum)}, dated ${d}, due in ${settings.terms} days. It's created but not emailed.${ownSum>0?` The ${money(ownSum)} of mileage${own.some(r=>r.kind!=='mileage')?' and personally paid costs':''} is also booked as a J Force expense. Card-paid costs are already in QuickBooks from the card feed.`:''}`,'Create invoice'))return;
+ btn.disabled=true;out.className='msg';out.textContent='Creating invoice...';
+ let inv;
+ try{
+  const p=await call('transactions_create',{type:'Invoice',contact_id:c.qb,txn_date:d,due_date:addDays(d,Number(settings.terms)||15),lines:items.map(r=>({kind:'Item',item_id:ITEM,description:desc(r),quantity:qty(r),unit_price:String(price(r)),service_date:r.date}))});
+  inv=findInv(p);if(!inv)throw new Error('QuickBooks answered but no invoice id came back. Check QuickBooks before trying again.');
+ }catch(err){out.className='msg bad';out.textContent='Not created: '+(err?.message||err?.code||'error')+'. Nothing was saved; check QuickBooks before retrying.';btn.disabled=false;return}
+ for(const r of items)await db.doc('expenses/'+r.id).set({...r,status:'invoiced',invoiceId:inv.id,invoiceNo:inv.no,invoiceDate:d});
+ let att=0,fail=0;
+ for(const r of items.filter(r=>r.receipt)){
+  out.textContent=`Invoice ${inv.no||inv.id} created. Attaching receipts (${att+fail+1})...`;
+  try{const blob=await(await fetch('/_blob/'+r.receipt.id)).blob();const ext=(r.receipt.type||'').includes('pdf')?'pdf':'jpg';await call('attachments_upload',{file_name:`receipt-${r.date}-${r.kind}.${ext}`,content_type:r.receipt.type||blob.type,content_base64:await b64(blob),attach_to:[{type:'Invoice',id:inv.id,include_on_send:true}]});att++}catch{fail++}
+ }
+ let cardAtt=0;
+ for(const r of items.filter(r=>!isPersonal(r)&&!isHelper(r)&&r.receipt)){
+  try{const card=r.card?.found?r.card:await findCardCharge(total(r),r.date);
+   if(card.found&&card.posted){out.textContent=`Linking receipts to card charges...`;const blob=await(await fetch('/_blob/'+r.receipt.id)).blob();const ext=(r.receipt.type||'').includes('pdf')?'pdf':'jpg';await call('attachments_upload',{file_name:`receipt-${r.date}-${r.kind}.${ext}`,content_type:r.receipt.type||blob.type,content_base64:await b64(blob),attach_to:[{type:'Purchase',id:card.id}]});cardAtt++}
+  }catch{}
+ }
+ let costMsg0=cardAtt?`, ${cardAtt} receipt${cardAtt>1?'s':''} also linked to the card charge${cardAtt>1?'s':''}`:'';
+ let costMsg='';
+ if(ownSum>0){
+  out.textContent=`Invoice ${inv.no||inv.id} created. Booking the matching costs...`;
+  try{
+   const lines=own.map(r=>({kind:'Journal',posting_type:'Debit',account_id:EXP_ACCT[r.kind]||EXP_ACCT.other,amount:total(r).toFixed(2),description:desc(r)+(r.kind==='mileage'?` (${r.miles} mi x ${rtxt(r.rate)})`:'')}));
+   lines.push({kind:'Journal',posting_type:'Credit',account_id:OWNER_ACCT,amount:ownSum.toFixed(2),description:'Paid personally by the owner, rebilled to '+c.name});
+   const p=await call('transactions_create',{type:'JournalEntry',txn_date:d,memo:`Reimbursable costs paid personally, rebilled on invoice ${inv.no||inv.id}`,lines});
+   const jid=findTxn(p);for(const r of own)await db.doc('expenses/'+r.id).set({...r,status:'invoiced',invoiceId:inv.id,invoiceNo:inv.no,invoiceDate:d,costJournalId:jid||'unknown'});
+   costMsg=`, ${money(ownSum)} of mileage and personal costs booked`;
+  }catch(err){costMsg=`. The matching costs did NOT book (${err?.message||'error'}); tell Claude or book them in QuickBooks`}
+ }
+ const lItems=items.filter(isHelper);
+ if(lItems.length){
+  out.textContent='Recording what J Force owes Helper...';
+  try{const b=await bookHelper(lItems,d,`Helper's expenses rebilled on invoice ${inv.no||inv.id}`);for(const r of lItems)await db.doc('expenses/'+r.id).set({...r,status:'invoiced',invoiceId:inv.id,invoiceNo:inv.no,invoiceDate:d,helperBillId:b.id});costMsg+=`, ${money(b.sum)} owed to Helper recorded as a bill to pay her`}
+  catch(err){costMsg+=`. The bill for Helper did NOT record (${err?.message||'error'}); tell Claude or enter it in QuickBooks`}
+ }
+ out.className='msg ok';out.textContent=`Invoice ${inv.no||inv.id} created for ${money(sum)}${costMsg0}${costMsg}${att?`, ${att} receipt${att>1?'s':''} attached`:''}${fail?`, ${fail} receipt${fail>1?'s':''} failed to attach`:''}. Find it under Invoiced to email it.`;
+}
+
+function findTxn(o,d=0){if(!o||typeof o!=='object'||d>6)return null;if((o.id||o.Id)&&(o.type||o.txn_date||o.TxnDate))return String(o.id||o.Id);for(const v of Object.values(o)){const f=findTxn(v,d+1);if(f)return f}return null}
+async function findCardCharge(amount,date){
+ const a=Number(amount).toFixed(2);
+ try{const p=await call('transactions_search',{amount_equals:a,amount_scope:'total',date_from:addDays(date,-5),date_to:addDays(date,7),account_ids:CARD_ACCTS.map(x=>x.id),types:['Purchase'],limit:5});const it=(p?.items||[])[0];if(it)return{found:true,posted:true,id:String(it.id),type:'Purchase',date:it.txn_date,acct:(CARD_ACCTS.find(x=>x.id===String(it.account?.id))||{}).name||it.account?.name||'card',desc:it.contact?.name||it.memo||''}}catch{}
+ for(const ac of CARD_ACCTS){
+  try{const p=await call('bank_feed_list_transactions',{account_id:ac.id,date_from:addDays(date,-5),date_to:addDays(date,7),amount_min:'-'+a,amount_max:'-'+a,limit:20});const it=(p?.items||p?.transactions||[]).find(x=>Math.abs(Math.abs(Number(x.amount))-Number(a))<.01);if(it)return{found:true,posted:false,feedId:String(it.id),date:it.date||it.txn_date||'',acct:ac.name,desc:it.description||it.payee?.name||''}}catch{}
+ }
+ return{found:false};
+}
+async function checkCards(box,btn){
+ const out=box.querySelector('[data-out]');
+ const ids=[...box.querySelectorAll('[data-sel]')].map(x=>x.dataset.sel);
+ const list=rows.filter(r=>ids.includes(r.id)&&r.status==='open'&&!isPersonal(r)&&!isHelper(r)&&total(r)>0);
+ if(!list.length){out.className='msg';out.textContent='Nothing here was paid by J Force card. Mileage and personally paid items don’t have card charges.';return}
+ btn.disabled=true;let f=0;
+ for(let i=0;i<list.length;i++){out.className='msg';out.textContent=`Checking card charges (${i+1} of ${list.length})...`;const r=list[i];const card=await findCardCharge(total(r),r.date);if(card.found)f++;await db.doc('expenses/'+r.id).set({...r,card})}
+ btn.disabled=false;out.className=f===list.length?'msg ok':'msg bad';
+ out.textContent=`${f} of ${list.length} matched to a charge on the business credit or debit card.${f<list.length?' The rest may be on a personal card, or not downloaded yet. Fix "Paid with" on those or check the card statement.':''}`;
+}
+
+async function postExpenses(box,ck,btn){
+ const out=box.querySelector('[data-out]');
+ const ids=[...box.querySelectorAll('[data-sel]:checked')].map(x=>x.dataset.sel);
+ const picked=rows.filter(r=>ids.includes(r.id)&&r.status==='open');
+ if(!picked.length){out.className='msg bad';out.textContent='Tick at least one expense.';return}
+ const helperItems=picked.filter(isHelper);const bank=picked.filter(r=>!isPersonal(r)&&!isHelper(r));
+ const items=picked.filter(r=>!bank.includes(r)&&!isHelper(r)).sort((a,b)=>a.date<b.date?-1:1);
+ const zero=items.filter(r=>!(total(r)>0));if(zero.length){out.className='msg bad';out.textContent=`${zero.length} ticked line${zero.length>1?'s have':' has'} no amount. Edit or untick first.`;return}
+ const d=box.querySelector('[data-idate]').value||today();
+ const sum=r2(items.reduce((a,r)=>a+total(r),0));
+ if(!items.length){for(const r of bank)await db.doc('expenses/'+r.id).set({...r,status:'skipped',postedDate:d});out.className='msg ok';out.textContent='Those were all paid by J Force, so they are already in the bank feed. Marked done.';return}
+ if(!await ask('Post to QuickBooks?',`${items.length} expense${items.length>1?'s':''} paid personally, ${money(sum)}, booked to J Force expense accounts and recorded as money you put into the business, dated ${d}.${bank.length?` ${bank.length} paid by J Force will be skipped (already in the bank feed).`:''}`,'Post expenses'))return;
+ btn.disabled=true;out.className='msg';out.textContent='Posting...';
+ let jid;
+ try{
+  const lines=items.map(r=>({kind:'Journal',posting_type:'Debit',account_id:EXP_ACCT[r.kind]||EXP_ACCT.other,amount:total(r).toFixed(2),description:desc(r)+(r.kind==='mileage'?` (${r.miles} mi x ${rtxt(r.rate)})`:'')}));
+  lines.push({kind:'Journal',posting_type:'Credit',account_id:OWNER_ACCT,amount:sum.toFixed(2),description:'Business expenses paid personally by the owner'});
+  const p=await call('transactions_create',{type:'JournalEntry',txn_date:d,memo:'Out-of-pocket J Force expenses from the expenses app',lines});
+  jid=findTxn(p);if(!jid)throw new Error('QuickBooks answered but no entry id came back. Check QuickBooks before trying again.');
+ }catch(err){out.className='msg bad';out.textContent='Not posted: '+(err?.message||err?.code||'error')+'. Check QuickBooks before retrying.';btn.disabled=false;return}
+ for(const r of items)await db.doc('expenses/'+r.id).set({...r,status:'posted',journalId:jid,postedDate:d});
+ for(const r of bank)await db.doc('expenses/'+r.id).set({...r,status:'skipped',postedDate:d});
+ let att=0,fail=0;
+ for(const r of items.filter(r=>r.receipt)){
+  out.textContent=`Posted. Attaching receipts (${att+fail+1})...`;
+  try{const blob=await(await fetch('/_blob/'+r.receipt.id)).blob();const ext=(r.receipt.type||'').includes('pdf')?'pdf':'jpg';await call('attachments_upload',{file_name:`receipt-${r.date}-${r.kind}.${ext}`,content_type:r.receipt.type||blob.type,content_base64:await b64(blob),attach_to:[{type:'JournalEntry',id:jid}]});att++}catch{fail++}
+ }
+ if(helperItems.length){try{const b=await bookHelper(helperItems,d,"Helper's J Force expenses");for(const r of helperItems)await db.doc('expenses/'+r.id).set({...r,status:'posted',journalId:b.id,postedDate:d,helperBillId:b.id})}catch{}}
+ out.className='msg ok';out.textContent=`${money(sum)} posted as J Force expenses${att?`, ${att} receipt${att>1?'s':''} attached`:''}${fail?`, ${fail} failed to attach`:''}.`;
+}
+
+$('done').onclick=async e=>{
+ const t=e.target.closest('[data-send]');if(!t)return;const id=t.dataset.send;const out=document.querySelector(`[data-sout="${CSS.escape(id)}"]`);
+ if(!await ask('Email this invoice?','QuickBooks emails it to the address on file for this customer, with a pay link. This goes to the client.','Send it'))return;
+ t.disabled=true;out.className='msg';out.textContent='Sending...';
+ try{await call('transactions_send',{type:'Invoice',id});out.className='msg ok';out.textContent='Sent from QuickBooks.'}catch(err){out.className='msg bad';out.textContent='Not sent: '+(err?.message||'error');t.disabled=false}
+};
+
+
+/* venues */
+const vkey=l=>String(l||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'x';
+const venueName=l=>String(l||'').split(/[(,]/)[0].trim();
+function saveVenue(loc,miles){if(!db||!loc||!(miles>0))return;db.doc('venues/'+vkey(loc)).set({loc:venueName(loc),miles:Number(miles),at:Date.now()}).catch(()=>{})}
+
+/* calendar */
+const monthStart=m=>m+'-01';
+const monthEnd=m=>{const[y,mo]=m.split('-').map(Number);const d=new Date(y,mo,0);return m+'-'+pad(d.getDate())};
+{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);$('calMonth').value=d.getFullYear()+'-'+pad(d.getMonth()+1)}
+const isVirtual=l=>!l||/https?:|zoom|meet\.google|teams\.microsoft|webex|virtual|tbd/i.test(l);
+function guessClient(title,cal){return cal.c==='auto'?'own':cal.c}
+const cleanTitle=t=>String(t||'').replace(/^[\s:]+/,'').trim();
+const evCache={};
+async function eventsFor(month){
+ if(evCache[month])return evCache[month];
+ const out=[],seen=new Set();
+ for(const cal of settings.cals.filter(c=>c.c!=='skip')){
+  let token;
+  do{
+   const p=await call('list_events',{calendarId:cal.id,startTime:monthStart(month)+'T00:00:00',endTime:monthEnd(month)+'T23:59:59',pageSize:250,orderBy:'startTime',...(token?{pageToken:token}:{})},CAL);
+   for(const e of p?.events||[]){
+    if(e.status==='cancelled'||isVirtual(e.location))continue;
+    const date=(e.start?.dateTime||e.start?.date||'').slice(0,10);if(!date)continue;
+    const k=date+'|'+vkey(e.location);if(seen.has(k))continue;seen.add(k);
+    out.push({k,date,title:cleanTitle(e.summary)||venueName(e.location),loc:e.location,client:guessClient(e.summary,cal)});
+   }
+   token=p?.nextPageToken;
+  }while(token);
+ }
+ out.sort((a,b)=>a.date<b.date?-1:1);
+ return evCache[month]=out;
+}
+let cands=[];
+const isHome=c=>!c.start||c.start===settings.home;
+function buildCands(evs){
+ const logged=new Set(rows.flatMap(r=>[r.calKey,...(r.calKeys||[])]).filter(Boolean));
+ const fresh=evs.filter(e=>!logged.has(e.k));
+ const byDay={};fresh.forEach(e=>(byDay[e.date+'|'+e.client]??=[]).push(e));
+ const out=[];
+ for(const list of Object.values(byDay)){
+  if(list.length===1){const e=list[0];const v=venues[vkey(e.loc)];out.push({keys:[e.k],date:e.date,title:e.title,stops:[e.loc],client:e.client,start:settings.home,miles:v?v.miles:'',src:v?'saved':''})}
+  else out.push({keys:list.map(e=>e.k),date:list[0].date,title:list.map(e=>e.title).join(' + '),stops:list.map(e=>e.loc),client:list[0].client,start:settings.home,miles:'',src:'',multi:true});
+ }
+ const days={};out.forEach(c=>(days[c.date]??=[]).push(c));
+ out.forEach(c=>{c.overlap=days[c.date].length>1});
+ return out.sort((a,b)=>a.date<b.date?-1:1);
+}
+$('calLoad').onclick=async()=>{
+ const m=$('calMonth').value;if(!m)return;
+ if(!mcp){$('cmsg').className='msg bad';$('cmsg').textContent='Calendar access needs your Claude account with Google Calendar connected.';return}
+ $('cmsg').className='msg';$('cmsg').textContent='Reading calendars...';$('evlist').innerHTML='';$('calAdd').hidden=true;
+ try{delete evCache[m];cands=buildCands(await eventsFor(m));renderCands();
+  const need=cands.filter(c=>!c.miles);if(need.length)await estimate(need);
+  $('cmsg').className='msg ok';$('cmsg').textContent=cands.length?`${cands.length} trip${cands.length>1?'s':''} not yet logged. Same-day events for one client are combined into one route. Untick anything you didn't drive to.`:'No new in-person events this month.';
+ }catch(err){$('cmsg').className='msg bad';$('cmsg').textContent='Could not read the calendar: '+(err?.message||err?.code||'error')}
+};
+async function estimate(list){
+ if(!sample)return;
+ if(list.some(c=>!c.start)){$('cmsg').className='msg bad';$('cmsg').textContent='Add your start address in Settings so new trips can be estimated. Type miles by hand for now.';return}
+ $('cmsg').className='msg';$('cmsg').textContent=`Estimating miles for ${list.length} trip${list.length>1?'s':''}...`;
+ const known=Object.values(venues).slice(0,15).map(v=>`${v.loc}: ${v.miles} mi round trip from home`).join('\n');
+ try{
+  const res=await sample.json(`Estimate total driving miles for each route below, using the usual fastest driving route (New Jersey / New York area). Each route starts at its start point, visits the stops in order, and returns to the start point.\nHome: ${settings.home}\n${known?'Known round trips from home, for calibration:\n'+known+'\n':''}Routes:\n${list.map((c,i)=>`${i}. Start: ${c.start} -> ${c.stops.join(' -> ')} -> back to start`).join('\n')}\nReturn JSON only: [{"i":number,"miles":number}] with miles rounded to whole numbers.`,{modelTier:'default'});
+  for(const r of Array.isArray(res)?res:[]){const c=list[r.i];if(c&&r.miles>0){c.miles=Math.round(r.miles);c.src='estimate'}}
+ }catch{}
+ renderCands();
+}
+function renderCands(){
+ $('calAdd').hidden=!cands.length;
+ $('evlist').innerHTML=cands.map((c,i)=>`<div class="ev"><input type="checkbox" data-ci="${i}" checked aria-label="Include"><div><div class="t">${esc(longDate(c.date))} · ${esc(c.title)}</div><div class="l">${c.stops.map(esc).join(' → ')} ${c.multi?'<span class="tag">Combined route</span>':''}${c.src==='saved'?'<span class="tag">Saved venue</span>':c.src==='estimate'?'<span class="tag est">Estimated</span>':''}${c.overlap?' <span class="tag est">Another trip this day, check miles</span>':''}</div><div class="f"><select data-cc="${i}" aria-label="Bill to">${settings.clients.map(x=>`<option value="${esc(x.k)}" ${x.k===c.client?'selected':''}>${esc(x.name)}</option>`).join('')}</select><input data-cm="${i}" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Miles" aria-label="Total miles" value="${esc(c.miles)}"></div><div class="f" style="grid-template-columns:minmax(0,1fr) auto"><input data-cs="${i}" aria-label="Start from" placeholder="Start from (home)" value="${isHome(c)?'':esc(c.start)}"><button class="mini" type="button" data-re="${i}">Re-estimate</button></div></div></div>`).join('');
+}
+$('evlist').oninput=e=>{const t=e.target;if(t.dataset.cm!=null){const c=cands[+t.dataset.cm];c.miles=t.value;c.src='typed'}if(t.dataset.cc!=null)cands[+t.dataset.cc].client=t.value;if(t.dataset.cs!=null)cands[+t.dataset.cs].start=t.value.trim()||settings.home};
+$('evlist').onchange=$('evlist').oninput;
+$('evlist').onclick=async e=>{const b=e.target.closest('[data-re]');if(!b)return;const c=cands[+b.dataset.re];b.disabled=true;await estimate([c]);$('cmsg').className='msg ok';$('cmsg').textContent='Miles updated.'};
+$('calAdd').onclick=async()=>{
+ const pick=[...document.querySelectorAll('[data-ci]:checked')].map(x=>cands[+x.dataset.ci]);
+ const bad=pick.filter(c=>!(Number(c.miles)>0));
+ if(bad.length){$('cmsg').className='msg bad';$('cmsg').textContent=`Add miles for ${bad.length} trip${bad.length>1?'s':''} first, or untick them.`;return}
+ $('calAdd').disabled=true;
+ const by=user?.id?await user.id().catch(()=>null):null;
+ for(const c of pick){
+  const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+  const names=c.stops.map(venueName);
+  const detail=(isHome(c)?'to & from ':'from '+c.start+' to ')+(names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0]);
+  await db.doc('expenses/'+id).set({id,kind:'mileage',client:c.client,date:c.date,event:c.title,detail,miles:Number(c.miles),rate:rateFor(c.date),amount:0,paid:'personal',receipt:null,status:'open',by,createdAt:Date.now(),calKey:c.keys[0],calKeys:c.keys,venue:c.stops.length===1&&isHome(c)?c.stops[0]:null,start:isHome(c)?'':c.start,milesSrc:c.src==='estimate'?'estimate':'saved'});
+  if(c.src!=='estimate'&&c.stops.length===1&&isHome(c))saveVenue(c.stops[0],c.miles);
+ }
+ cands=cands.filter(c=>!pick.includes(c));renderCands();$('calAdd').disabled=false;
+ $('cmsg').className='msg ok';$('cmsg').textContent=`${pick.length} trip${pick.length>1?'s':''} added to the invoice queue.`;
+};
+
+/* find expenses in Gmail and Drive */
+const GM='Gmail',GD='Google Drive',FIN_FOLDER='';
+let found=[],seenSrc={};
+{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);$('fFrom').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01';$('fTo').value=today()}
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function bigString(o,d=0){if(typeof o==='string')return o.length>200&&/^[A-Za-z0-9+/=\s_-]+$/.test(o.slice(0,200))?o:null;if(!o||typeof o!=='object'||d>5)return null;let best=null;for(const v of Object.values(o)){const s=bigString(v,d+1);if(s&&(!best||s.length>best.length))best=s}return best}
+function textOf(o,d=0){if(typeof o==='string')return o;if(!o||typeof o!=='object'||d>5)return'';for(const k of['content','text','fileContent','body']){if(typeof o[k]==='string')return o[k]}let best='';for(const v of Object.values(o)){const s=textOf(v,d+1);if(s.length>best.length)best=s}return best}
+function b64ToBlob(s,type){const bin=atob(s.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type})}
+async function toJpeg(blob,name){
+ if(/heic|heif/i.test(blob.type)||/\.hei[cf]$/i.test(name||'')){await loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');const r=await window.heic2any({blob,toType:'image/jpeg',quality:.82});blob=Array.isArray(r)?r[0]:r}
+ return shrink(blob);
+}
+async function textPdf(title,lines){
+ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+ const doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'});doc.setFontSize(13);doc.text(String(title).slice(0,90),40,50);doc.setFontSize(9);
+ let y=74;for(const ln of doc.splitTextToSize(lines.join('\n'),530)){if(y>750){doc.addPage();y=50}doc.text(ln,40,y);y+=12}
+ return doc.output('blob');
+}
+const EXTRACT=`For each item, decide if it is a receipt or bill for something Owner or J Force paid (travel, parking, tolls, rides, trains, hotels, meals, supplies, software, services). Not an expense: newsletters, marketing, shipping notices without a charge, invoices J Force sent to its own clients, statements without a specific charge. Return JSON only: [{"i":number,"is_expense":boolean,"vendor":"merchant","date":"YYYY-MM-DD","amount":number total charged,"kind":"one of toll, parking, train, rideshare, hotel, meal, other","purpose":"short event or business purpose if stated, else empty","card":"last 4 digits of the card charged if shown, else empty"}].`;
+async function scanGmail(a,b,log){
+ const q=`(receipt OR invoice OR "order confirmation" OR "booking confirmation" OR "payment confirmation" OR "your trip" OR "your ride" OR "thanks for riding" OR folio OR "e-zpass" OR parking OR "amount paid" OR "total charged") after:${a.replace(/-/g,'/')} before:${addDays(b,1).replace(/-/g,'/')} -in:sent`;
+ let token,threads=[];
+ do{const p=await call('search_threads',{query:q,pageSize:50,...(token?{pageToken:token}:{})},GM);threads.push(...(p?.threads||[]));token=p?.nextPageToken}while(token&&threads.length<150);
+ threads=threads.filter(t=>!seenSrc['gm-'+t.id]);
+ const items=[];
+ for(let i=0;i<threads.length;i++){
+  log(`Reading email ${i+1} of ${threads.length}...`);
+  try{const t=await call('get_thread',{threadId:threads[i].id,messageFormat:'PLAIN_TEXT'},GM);const m=(t?.messages||[]).find(x=>!false)||(t?.messages||[])[0];if(!m)continue;
+   items.push({src:'gm-'+threads[i].id,from:'Email',subject:m.subject||'',sender:m.sender||'',sent:(m.date||'').slice(0,10),url:String(t.viewUrl||m.viewUrl||'').startsWith('https://')?(t.viewUrl||m.viewUrl):'',body:String(m.plaintextBody||m.snippet||'').replace(/\s+/g,' ').slice(0,2500)})}catch{}
+ }
+ const out=[];
+ for(let i=0;i<items.length;i+=6){
+  log(`Reading receipts with Claude (${Math.min(i+6,items.length)} of ${items.length})...`);
+  const chunk=items.slice(i,i+6);
+  try{const res=await sample.json(EXTRACT+'\n\nItems:\n'+chunk.map((x,j)=>`${j}. From: ${x.sender}\nSubject: ${x.subject}\nDate: ${x.sent}\n${x.body}`).join('\n\n---\n\n'),{modelTier:'quick'});
+   for(const r of Array.isArray(res)?res:[]){const x=chunk[r.i];if(x&&r.is_expense&&r.amount>0)out.push({...x,vendor:r.vendor||x.sender,date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:x.sent,amount:Number(r.amount),kind:r.kind||'other',purpose:r.purpose||'',card:r.card||''})}
+  }catch{}
+ }
+ return out;
+}
+async function scanDrive(a,b,log){
+ const q=`'${FIN_FOLDER}' in ancestors and (mimeType contains 'image/' or mimeType = 'application/pdf') and createdTime >= '${a}T00:00:00Z' and createdTime <= '${b}T23:59:59Z'`;
+ let token,files=[];
+ do{const p=await call('search_files',{query:q,pageSize:50,excludeContentSnippets:true,...(token?{pageToken:token}:{})},GD);files.push(...(p?.files||[]));token=p?.nextPageToken}while(token&&files.length<150);
+ files=files.filter(f=>!seenSrc['dr-'+f.id]);
+ const out=[];
+ for(let i=0;i<files.length;i++){
+  const f=files[i];log(`Reading Drive file ${i+1} of ${files.length} (${f.title})...`);
+  try{
+   const raw=bigString(await call('download_file_content',{fileId:f.id},GD));if(!raw)continue;
+   let blob=b64ToBlob(raw,f.mimeType),v;
+   if(f.mimeType==='application/pdf'){
+    const txt=textOf(await call('read_file_content',{fileId:f.id},GD)).slice(0,3000);
+    const res=await sample.json(EXTRACT+'\n\nItems:\n0. File: '+f.title+'\n'+txt,{modelTier:'quick'});v=Array.isArray(res)?res[0]:null;
+   }else{
+    blob=await toJpeg(blob,f.title);if(!(sample&&canImg))continue;
+    const res=await sample.json(EXTRACT+'\n\nItems: one receipt photo, item 0 (attached image).',{images:[blob],modelTier:'quick'});v=Array.isArray(res)?res[0]:res;
+   }
+   if(v&&v.is_expense&&v.amount>0)out.push({src:'dr-'+f.id,from:'Drive',subject:f.title,sender:'',url:String(f.viewUrl||'').startsWith('https://')?f.viewUrl:'',blob,vendor:v.vendor||f.title,date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')?v.date:(f.createdTime||'').slice(0,10),amount:Number(v.amount),kind:v.kind||'other',purpose:v.purpose||'',card:v.card||''});
+  }catch{}
+ }
+ return out;
+}
+async function matchQB(c){
+ try{const p=await call('transactions_search',{amount_equals:c.amount.toFixed(2),amount_scope:'total',date_from:addDays(c.date,-5),date_to:addDays(c.date,5),types:['Purchase','Bill'],limit:5});const it=(p?.items||[])[0];if(it)c.qb={id:String(it.id),type:it.type==='Bill'?'Bill':'Purchase',date:it.txn_date,name:it.contact?.name||it.memo||'',acct:(it.categories||[])[0]?.name||''}}catch{}
+ const dup=rows.find(r=>r.kind!=='mileage'&&Math.abs(total(r)-c.amount)<.01&&Math.abs(new Date(r.date)-new Date(c.date))<=3*864e5);if(dup)c.dup=dup;
+}
+$('fScan').onclick=async()=>{
+ const a=$('fFrom').value,b=$('fTo').value;if(!a||!b)return;
+ if(!mcp||!sample){$('fmsg2').className='msg bad';$('fmsg2').textContent='Scanning needs your Claude account with Gmail, Google Drive and QuickBooks connected.';return}
+ const log=t=>{$('fmsg2').className='msg';$('fmsg2').textContent=t};
+ $('fScan').disabled=true;found=[];renderFound();
+ try{
+  if($('fGm').checked){try{found.push(...await scanGmail(a,b,log))}catch(err){log('Email scan failed: '+(err?.message||'error'))}}
+  if($('fDr').checked){try{found.push(...await scanDrive(a,b,log))}catch(err){log('Drive scan failed: '+(err?.message||'error'))}}
+  for(let i=0;i<found.length;i++){log(`Matching to QuickBooks (${i+1} of ${found.length})...`);await matchQB(found[i])}
+  found.sort((x,y)=>x.date<y.date?-1:1);
+  found.forEach(c=>{const ev=null;c.client='own';c.paid='business'});
+  for(const c of found){try{const ev=(await eventsFor(c.date.slice(0,7))).find(e=>e.date===c.date);if(ev){c.client=ev.client;c.purpose=c.purpose||ev.title}}catch{}}
+  renderFound();
+  $('fmsg2').className='msg ok';$('fmsg2').textContent=found.length?`Found ${found.length} expense${found.length>1?'s':''}. ${found.filter(c=>c.qb).length} already in QuickBooks.`:'No new expenses found in that range.';
+ }finally{$('fScan').disabled=false}
+};
+function renderFound(){
+ $('found').innerHTML=found.map((c,i)=>`<div class="ev" style="grid-template-columns:minmax(0,1fr)"><div><div class="t">${esc(longDate(c.date))} · ${esc(c.vendor)} · ${money(c.amount)}</div><div class="l">${esc(c.from)}${c.url?` · <a href="${esc(c.url)}" target="_blank" rel="noopener">open</a>`:''} · ${esc(c.subject)}${c.card?' · card ending '+esc(c.card):''}</div>
+ <div class="l" style="margin-top:4px">${c.qb?`<span class="tag">In QuickBooks: ${esc(c.qb.name)} ${esc(c.qb.date||'')}${c.qb.acct?' · '+esc(c.qb.acct):''}</span>`:'<span class="tag est">Not in QuickBooks yet</span>'}${c.dup?' <span class="tag est">Already in the app</span>':''}${c.done?` <span class="tag">${esc(c.done)}</span>`:''}</div>
+ <div class="f" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><select data-fk="${i}" aria-label="Type">${KINDS.filter(k=>k.k!=='mileage').map(k=>`<option value="${k.k}" ${k.k===c.kind?'selected':''}>${k.l}</option>`).join('')}</select><select data-fc="${i}" aria-label="Bill to">${settings.clients.map(x=>`<option value="${esc(x.k)}" ${x.k===c.client?'selected':''}>${esc(x.name)}</option>`).join('')}</select><select data-fp="${i}" aria-label="Paid with"><option value="personal" ${c.paid==='personal'?'selected':''}>Paid personally</option><option value="business" ${c.paid==='business'?'selected':''}>Paid by J Force</option></select></div>
+ <div class="row" style="margin-top:8px">${c.addedId?'':`<button class="mini" data-fa="${i}">Add to queue</button>`}${c.qb&&!c.attached?`<button class="mini" data-fq="${i}">Attach receipt to QuickBooks</button>`:''}${c.addedId||c.attached?'':`<button class="mini" data-fi="${i}">Ignore</button>`}</div></div></div>`).join('');
+}
+$('found').onchange=e=>{const t=e.target;if(t.dataset.fk!=null)found[+t.dataset.fk].kind=t.value;if(t.dataset.fc!=null)found[+t.dataset.fc].client=t.value;if(t.dataset.fp!=null)found[+t.dataset.fp].paid=t.value};
+async function fileFor(c){
+ if(c.file)return c.file;
+ if(c.blob)return c.file={blob:c.blob,type:c.blob.type||'application/pdf',ext:(c.blob.type||'').includes('pdf')?'pdf':'jpg'};
+ const pdf=await textPdf(c.subject||c.vendor,[`From: ${c.sender}`,`Date: ${c.date}`,`Amount: ${money(c.amount)}`,'',c.body||'']);
+ return c.file={blob:pdf,type:'application/pdf',ext:'pdf'};
+}
+function markSeen(c,status){if(db)db.doc('seen/'+c.src).set({status,at:Date.now()}).catch(()=>{});seenSrc[c.src]={status}}
+$('found').onclick=async e=>{
+ const t=e.target.closest('button');if(!t)return;
+ const i=+(t.dataset.fa??t.dataset.fq??t.dataset.fi);const c=found[i];if(!c)return;
+ t.disabled=true;
+ try{
+  if(t.dataset.fi!=null){markSeen(c,'ignored');found.splice(i,1);renderFound();return}
+  const f=await fileFor(c);
+  if(t.dataset.fq!=null){
+   await call('attachments_upload',{file_name:`receipt-${c.date}-${vkey(c.vendor).slice(0,30)}.${f.ext}`,content_type:f.type,content_base64:await b64(f.blob),attach_to:[{type:c.qb.type,id:c.qb.id}]});
+   c.attached=true;c.done='Receipt attached in QuickBooks';markSeen(c,'attached');
+  }
+  if(t.dataset.fa!=null){
+   if(!assets)throw new Error('Uploads need edit access to this page');
+   const a=await assets.upload(f.blob);
+   const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+   const by=user?.id?await user.id().catch(()=>null):null;
+   await db.doc('expenses/'+id).set({id,kind:c.kind,client:c.client,date:c.date,event:c.purpose||c.vendor,detail:c.kind==='other'?c.vendor:'',miles:0,rate:rateFor(c.date),amount:c.amount,paid:c.paid,receipt:{id:a.id,type:a.contentType||f.type,name:c.subject},status:'open',by,createdAt:Date.now(),auto:true,source:{from:c.from,url:c.url,qb:c.qb||null}});
+   c.addedId=id;c.done='Added to the queue';markSeen(c,'added');
+  }
+  renderFound();
+ }catch(err){t.disabled=false;$('fmsg2').className='msg bad';$('fmsg2').textContent='That didn’t work: '+(err?.message||err?.code||'error')}
+};
+
+/* mileage log */
+{const y=new Date().getFullYear();$('logYear').innerHTML=[y,y-1,y-2].map(v=>`<option>${v}</option>`).join('')}
+$('logDl').onclick=async()=>{
+ const y=$('logYear').value;const list=rows.filter(r=>r.kind==='mileage'&&(r.date||'').startsWith(y)).sort((a,b)=>a.date<b.date?-1:1);
+ if(!list.length){$('logMsg').className='msg bad';$('logMsg').textContent='No mileage logged for '+y+'.';return}
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const lines=[['Date','Client','Business purpose','Route','Start','Miles','Rate','Amount','Status'].map(q).join(',')];
+ for(const r of list)lines.push([r.date,clientOf(r.client).name,r.event,r.detail,r.start||settings.home,r.miles,r.rate,total(r).toFixed(2),r.status].map(q).join(','));
+ lines.push(['','','','','Total',list.reduce((a,r)=>a+Number(r.miles||0),0).toFixed(1),'',list.reduce((a,r)=>a+total(r),0).toFixed(2),''].map(q).join(','));
+ const dl=await claude.use('downloads').catch(()=>null);
+ if(!dl){$('logMsg').className='msg bad';$('logMsg').textContent='Downloads aren’t available in this view.';return}
+ try{await dl.save({filename:`J Force mileage log ${y}.csv`,data:new Blob([lines.join('\n')],{type:'text/csv'})});$('logMsg').className='msg ok';$('logMsg').textContent=`${list.length} trips, ${money(list.reduce((a,r)=>a+total(r),0))}.`}catch{$('logMsg').className='msg bad';$('logMsg').textContent='Download was cancelled.'}
+};
+
+/* bulk receipts */
+$('bulk').onclick=()=>$('bfile').click();
+$('bulk').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('bfile').click()}};
+$('bfile').onchange=async()=>{
+ const files=[...$('bfile').files];$('bfile').value='';if(!files.length)return;
+ if(!assets||!db){$('bulkS').textContent='Uploads need edit access to this page.';return}
+ const by=user?.id?await user.id().catch(()=>null):null;let ok=0,fail=0;
+ for(const f of files){
+  $('bulkS').textContent=`Reading receipt ${ok+fail+1} of ${files.length}...`;
+  try{
+   const blob=await shrink(f);const a=await assets.upload(blob);
+   let v={};
+   if(sample&&canImg){try{v=await sample.json(`Read this receipt. Return JSON only: {"date":"YYYY-MM-DD or empty","amount":number total paid or 0,"vendor":"merchant name","kind":"one of toll, parking, train, rideshare, hotel, meal, other"}. Today is ${today()}.`,{images:[blob],modelTier:'quick'})||{}}catch{}}
+   const date=/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')?v.date:today();
+   let ev=null;if(mcp){try{ev=(await eventsFor(date.slice(0,7))).find(e=>e.date===date)}catch{}}
+   const k=KINDS.some(x=>x.k===v.kind)&&v.kind!=='mileage'?v.kind:'other';
+   const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+   await db.doc('expenses/'+id).set({id,kind:k,client:ev?ev.client:$('client').value,date,event:ev?ev.title:(v.vendor||'Expense'),detail:k==='other'?(v.vendor||''):'',miles:0,rate:rateFor(date),amount:Number(v.amount)||0,receipt:{id:a.id,type:a.contentType||blob.type,name:f.name},status:'open',by,createdAt:Date.now(),auto:true});
+   ok++;
+  }catch{fail++}
+ }
+ $('bulkS').textContent=`${ok} receipt${ok!==1?'s':''} added to the queue${fail?`, ${fail} failed`:''}. They're flagged for Reviewer to check.`;
+};
+
+async function bookHelper(list,d,memo){
+ const sum=r2(list.reduce((a,r)=>a+total(r),0));
+ const p=await call('transactions_create',{type:'Bill',contact_id:HELPER_VENDOR,txn_date:d,due_date:addDays(d,15),memo,lines:list.map(r=>({kind:'Account',account_id:EXP_ACCT[r.kind]||EXP_ACCT.other,amount:total(r).toFixed(2),description:desc(r)+(r.kind==='mileage'?` (${r.miles} mi x ${rtxt(r.rate)})`:'')}))});
+ const id=findTxn(p);if(!id)throw new Error('no bill id came back');
+ for(const r of list.filter(r=>r.receipt)){try{const blob=await(await fetch('/_blob/'+r.receipt.id)).blob();await call('attachments_upload',{file_name:`receipt-${r.date}-${r.kind}.jpg`,content_type:r.receipt.type||blob.type,content_base64:await b64(blob),attach_to:[{type:'Bill',id}]})}catch{}}
+ return{id,sum};
+}
+$('estMi').onclick=async()=>{
+ const dest=$('detail').value.trim(),sp=$('spender').value;
+ if(!dest){$('estMsg').textContent='First type where you drove in the box above.';return}
+ if(!sample){$('estMsg').textContent='This needs you signed in to Claude. Type the miles instead.';return}
+ $('estMsg').textContent='Working it out...';$('estMi').disabled=true;
+ try{const v=await sample.json(`Estimate ROUND-TRIP driving miles by the usual fastest route (New Jersey / New York area). Start: ${startFor(sp)}. Destination: ${dest.replace(/^to (&|and) from /i,'')}. Return JSON only: {"miles":number} rounded to whole miles.`,{modelTier:'default'});
+  if(v?.miles>0){$('miles').value=Math.round(v.miles);$('estMsg').textContent=`About ${Math.round(v.miles)} miles there and back. Change it if you know better.`;preview()}else $('estMsg').textContent='Could not work it out. Type the miles instead.'}
+ catch{$('estMsg').textContent='Could not work it out. Type the miles instead.'}
+ $('estMi').disabled=false;
+};
+function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch{}}
+function applyWho(w){
+ document.body.classList.toggle('simple',w==='helper');
+ $('whoPick').hidden=!!w;$('helperHi').hidden=w!=='helper';$('showAll').hidden=w!=='helper';
+ if(w==='helper'){$('spender').value='helper';$('client').value='ca';$('event').previousElementSibling.textContent='What was it for? (event name)';$('detail').previousElementSibling.textContent='Where did you drive to, or what did you buy?';$('dropT').textContent='Add a photo of the receipt';$('dropS').textContent='Take a photo, or choose one from your phone. Claude fills in the amount and date.';show('log')}
+ else if(w){$('spender').value='owner'}
+ setKind(kind);
+}
+document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{lsSet('jf_who',b.dataset.who);applyWho(b.dataset.who)});
+$('showAll').onclick=()=>{document.body.classList.remove('simple');$('showAll').hidden=true};
+
+/* settings */
+function renderRates(){$('rates').innerHTML=sortedRates().map((r,i)=>`<div class="cl" style="max-width:520px"><input type="date" aria-label="Starts on" data-rf="${i}" value="${esc(r.from)}"><input type="number" step="0.001" min="0" aria-label="Dollars per mile" data-rr="${i}" value="${esc(r.rate)}"><button class="mini" data-rx="${i}">Remove</button></div>`).join('')}
+function readRates(){const n=document.querySelectorAll('[data-rf]').length;const out=[];for(let i=0;i<n;i++){const f=document.querySelector(`[data-rf="${i}"]`).value,r=Number(document.querySelector(`[data-rr="${i}"]`).value);if(f&&r>0)out.push({from:f,rate:r})}return out}
+$('rates').onclick=e=>{const i=e.target.dataset?.rx;if(i==null)return;const rs=readRates();rs.splice(+i,1);settings.rates=rs;renderRates()};
+$('addRate').onclick=()=>{const rs=readRates();rs.push({from:(new Date().getFullYear()+1)+'-01-01',rate:rs[rs.length-1]?.rate||0.76});settings.rates=rs;renderRates()};
+function renderSet(){renderRates();$('terms').value=settings.terms;$('home').value=settings.home||'';$('cals').innerHTML=settings.cals.map((c,i)=>`<div class="cl" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><span style="align-self:center;font-weight:600">${esc(c.name)}</span><select aria-label="Bills to" data-calc="${i}"><option value="auto">Guess from title</option><option value="skip">Ignore this calendar</option>${settings.clients.map(x=>`<option value="${esc(x.k)}" ${x.k===c.c?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('');settings.cals.forEach((c,i)=>{const el=document.querySelector(`[data-calc="${i}"]`);if(el)el.value=c.c});$('cls').innerHTML=settings.clients.map((c,i)=>`<div class="cl"><input aria-label="Client name" data-cn="${i}" value="${esc(c.name)}"><input aria-label="QuickBooks customer id" data-cq="${i}" value="${esc(c.qb)}" placeholder="QuickBooks id (blank = not billable)"><button class="mini" data-crm="${i}">Remove</button></div>`).join('')}
+$('cls').onclick=e=>{const i=e.target.dataset?.crm;if(i==null)return;collect();settings.clients.splice(+i,1);renderSet()};
+function collect(){settings.cals=settings.cals.map((c,i)=>({...c,c:document.querySelector(`[data-calc="${i}"]`)?.value||c.c}));settings.home=$('home').value.trim();settings.clients=settings.clients.map((c,i)=>({...c,name:document.querySelector(`[data-cn="${i}"]`)?.value.trim()||c.name,qb:document.querySelector(`[data-cq="${i}"]`)?.value.trim()??c.qb}))}
+$('addCl').onclick=()=>{collect();settings.clients.push({k:'c'+Date.now(),name:'New client',qb:''});renderSet()};
+$('saveSet').onclick=async()=>{collect();{const rs=readRates();if(rs.length)settings.rates=rs}renderRates();settings.terms=Number($('terms').value)||15;try{await db.doc('settings/main').set({rates:settings.rates,terms:settings.terms,home:settings.home,clients:settings.clients,cals:settings.cals});$('smsg').className='msg ok';$('smsg').textContent='Saved.'}catch(err){$('smsg').className='msg bad';$('smsg').textContent='Could not save: '+(err?.message||'error')}fillClients();preview()};
+
+/* color mode */
+function setTheme(t){document.documentElement.dataset.theme=t;$('theme').value=t}
+setTheme(lsGet('jf_theme')==='dark'?'dark':'light');
+$('theme').onchange=()=>{setTheme($('theme').value);lsSet('jf_theme',$('theme').value)};
+
+/* boot */
+fillClients();setKind('mileage');applyWho(lsGet('jf_who'));render();status('Preview only: nothing is saved.');
+}
+</script>
+</body>
+</html>
